@@ -1,0 +1,6 @@
+{
+  "name": "Quran Memorizer",
+  "description": "A clean, modern, self-contained Quran Memorization Flashcard application with Spaced Repetition logic, flexible Surah, Ayah and Juz range selections, and real-time Uthmani Saudi Madina script integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

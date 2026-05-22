@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hifz Flashcards - Quran Memorization</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #0B110E; /* Deep organic dark forest/emerald black */
+            --bg-card: #14221A; /* Styled dark-green card */
+            --bg-card-hover: #1E3126;
+            --border-color: rgba(217, 184, 114, 0.15);
+            --border-active: #2D6A4F;
+            --text-primary: #EDE6DC; /* Off-white warm cream */
+            --text-secondary: #90A097;
+            --primary: #2D6A4F; /* Emerald Green */
+            --primary-hover: #1A3E2E;
+            --accent-gold: #D9B872;
+            --accent-gold-dark: #B3914D;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --success: #10B981;
+            --font-arabic: 'Amiri', 'Scheherazade New', serif;
+            --font-sans: 'Inter', sans-serif;
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 0 20px 0 rgba(217, 184, 114, 0.05);
+            --transition-speed: 0.3s;
+        }
+
+        .light-mode {
+            --bg-main: #F6F1E9; /* Sandstone/cream background from prompt */
+            --bg-card: #FFFBFE; /* Pure clean card from prompt */
+            --bg-card-hover: #F1EAE0;
+            --border-color: #E9E1D8; /* Border from prompt */
+            --border-active: #2D6A4F; /* Emerald green from prompt */
+            --text-primary: #1C1B17; /* Text primary from prompt */
+            --text-secondary: #79747E; /* Text secondary from prompt */
+            --primary: #2D6A4F; /* Emerald from prompt */
+            --primary-hover: #1A3E2E;
+            --accent-gold: #B48C46;
+            --accent-gold-dark: #8C662B;
+            --danger: #BA1A1A;
+            --warning: #E0A926;
+            --success: #2D6A4F;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); /* Card shadow from prompt */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding-bottom: 24px;
+        }
+
+        /* Ambient background glow */
+        .ambient-glow {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(45, 106, 79, 0.12) 0%, rgba(217, 184, 114, 0.05) 50%, rgba(0,0,0,0) 100%);
+            border-radius: 50%;
+            top: 20%;
+            left: -100px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .ambient-glow-2 {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(217, 184, 114, 0.08) 0%, rgba(45, 106, 79, 0.05) 60%, rgba(0,0,0,0) 100%);
+            border-radius: 50%;
+            bottom: 10%;
+            right: -150px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        header {
+            width: 100%;
+            max-width: 600px;
+            padding: 24px 16px 16px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .app-title-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .app-logo {
+            color: var(--primary);
+            font-size: 32px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--text-primary) 30%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-top: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 44px;
+            height: 44px;
+            border-radius: 22px; /* Capsule round button */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .icon-btn:hover {
+            border-color: var(--border-active);
+            transform: translateY(-2px);
+            background: var(--bg-card-hover);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        main {
+            width: 100%;
+            max-width: 600px;
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 10;
+            flex: 1;
+        }
+
+        /* Card panels shared styling */
+        .panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 28px; /* Material 3 styled round corners from prompt */
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            transition: transform var(--transition-speed), background-color var(--transition-speed), border-color var(--transition-speed);
+        }
+
+        /* Config / Range Selection styles */
+        .config-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            background: rgba(45, 106, 79, 0.08);
+            border-radius: 24px;
+            padding: 4px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .mode-tab {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 10px 4px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .mode-tab.active {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.25);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-row > div {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            background-color: rgba(45, 106, 79, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            background-color: var(--bg-card);
+            border-color: var(--border-active);
+            box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.15);
+        }
+
+        /* Custom Beautiful Presets */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .preset-btn {
+            background: rgba(45, 106, 79, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 14px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            text-align: left;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--primary);
+            background: rgba(45, 106, 79, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .preset-btn.active {
+            border-color: var(--primary);
+            background: rgba(45, 106, 79, 0.1);
+            box-shadow: inset 0 0 8px rgba(45, 106, 79, 0.05);
+        }
+
+        .preset-subtitle {
+            font-size: 10px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .slider-container {
+            margin-bottom: 24px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .slider-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(45, 106, 79, 0.4);
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--primary);
+            border: none;
+            color: #FFFFFF;
+            height: 48px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.1px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(45, 106, 79, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Study Area styles */
+        #study-area {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* SRS Stats bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 12px 18px;
+            font-size: 12px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-icon {
+            font-size: 16px;
+        }
+
+        .stat-icon.text-gold { color: var(--primary); }
+        .stat-icon.text-success { color: var(--success); }
+        .stat-icon.text-error { color: var(--danger); }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-val {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Card Container (3D Viewport) */
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            min-height: 280px;
+            cursor: pointer;
+        }
+
+        /* The Card */
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            min-height: 280px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 28px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Front / Back Face shared */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+            border-radius: 28px;
+            border: 2px solid var(--primary);
+            background-color: var(--bg-card);
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        /* Gold Arabesque Corners styling (SVG/CSS background) */
+        .card-face::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid rgba(45, 106, 79, 0.12);
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        .card-face::after {
+            content: '۩';
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(217, 184, 114, 0.25);
+            font-size: 20px;
+            pointer-events: none;
+        }
+
+        /* Back face is rotated 180deg */
+        .card-back {
+            transform: rotateY(180deg);
+            background-color: var(--bg-card-hover);
+        }
+
+        /* Card Header details (Surah/Ayah metadata) */
+        .card-header-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            z-index: 5;
+        }
+
+        .surah-tag {
+            background: rgba(45, 106, 79, 0.08);
+            border: 1px solid rgba(45, 106, 79, 0.2);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .juz-tag {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* Quran Arabic Text Area */
+        .quran-text-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            padding: 24px 8px;
+            text-align: center;
+            direction: rtl;
+            z-index: 5;
+            min-height: 140px;
+        }
+
+        .quran-text {
+            font-family: var(--font-arabic);
+            font-size: 28px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            transition: font-size 0.2s;
+            user-select: none;
+            word-wrap: break-word;
+        }
+
+        .card-footer-tip {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+            font-weight: 500;
+            z-index: 5;
+            letter-spacing: 0.5px;
+        }
+
+        /* Show Answer button pulse */
+        .show-answer-indicator {
+            align-self: center;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-family: var(--font-sans);
+            font-weight: 700;
+            font-size: 12px;
+            padding: 8px 18px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(45, 106, 79, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            z-index: 5;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 4px 10px rgba(45, 106, 79, 0.3); }
+            50% { transform: scale(1.05); box-shadow: 0 4px 15px rgba(45, 106, 79, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 4px 10px rgba(45, 106, 79, 0.3); }
+        }
+
+        /* Action Buttons underneath card */
+        .action-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .btn-reveal {
+            width: 100%;
+            background: var(--primary);
+            border: none;
+            padding: 14px;
+            border-radius: 24px;
+            color: #FFFFFF;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(45, 106, 79, 0.2);
+        }
+
+        .btn-reveal:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(45, 106, 79, 0.3);
+        }
+
+        /* SRS Response Buttons block */
+        .srs-buttons {
+            display: none;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .srs-btn {
+            border: none;
+            padding: 12px 6px;
+            border-radius: 24px;
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .srs-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.95;
+        }
+
+        .srs-btn:active {
+            transform: translateY(0);
+        }
+
+        .srs-btn-again {
+            background-color: var(--danger);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
+
+        .srs-btn-good {
+            background-color: var(--warning);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+        }
+
+        .srs-btn-easy {
+            background-color: var(--success);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-desc {
+            font-size: 9px;
+            font-weight: 500;
+            opacity: 0.85;
+            text-transform: uppercase;
+        }
+
+        /* Exit Study Session */
+        .study-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card-hover);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            height: 44px;
+            padding: 0 20px;
+            border-radius: 22px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            color: var(--text-primary);
+            border-color: var(--border-active);
+            background: rgba(45, 106, 79, 0.08);
+        }
+
+        /* Adjust UI Settings widget */
+        .text-settings {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(45, 106, 79, 0.08);
+            border-radius: 20px;
+            padding: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .text-size-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .text-size-btn.active {
+            background-color: var(--primary);
+            color: #FFFFFF;
+        }
+
+        /* Progress indicator at top of screen */
+        .progress-bar-container {
+            position: relative;
+            width: 100%;
+            height: 8px;
+            background: rgba(45, 106, 79, 0.08);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent-gold) 100%);
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Loader overlay */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-main);
+            backdrop-filter: blur(8px);
+            opacity: 0.98;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            gap: 16px;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            letter-spacing: 0.5px;
+        }
+
+        /* SRS mastery indicators in main menu */
+        .srs-mastery-card {
+            margin-top: 20px;
+            background: rgba(45, 106, 79, 0.04);
+            padding: 18px;
+            border-radius: 20px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .mastery-header {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mastery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .mastery-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mastery-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .mastery-dot.new { background-color: var(--danger); }
+        .mastery-dot.learning { background-color: var(--warning); }
+        .mastery-dot.mastered { background-color: var(--success); }
+
+        .mastery-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mastery-count {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .mastery-label {
+            font-size: 9px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        /* Floating Info Box */
+        .info-panel {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-top: 15px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+        }
+
+        .info-panel strong {
+            color: var(--primary);
+        }
+
+        /* Accessibility touch focus overrides */
+        button, select, input, .icon-btn {
+            min-height: 44px;
+        }
+
+        /* Small screen adjustments */
+        @media (max-width: 480px) {
+            .preset-grid {
+                grid-template-columns: 1fr;
+            }
+            .panel {
+                padding: 18px;
+            }
+            .quran-text {
+                font-size: 24px;
+            }
+            .flashcard-container {
+                min-height: 250px;
+            }
+            .flashcard {
+                min-height: 250px;
+            }
+            .card-face {
+                min-height: 250px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- Top Loading Overlay -->
+    <div class="loader-overlay" id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text" id="loader-status">Fetching verses from Quran API...</div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="app-title-container">
+            <span class="material-icons-round app-logo">import_contacts</span>
+            <div>
+                <h1>Hifz Mastery</h1>
+                <div class="subtitle">Quran Memorization Companion</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="theme-btn" aria-label="Toggle light dark theme">
+                <span class="material-icons-round" id="theme-icon">dark_mode</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Home / Setup Panel -->
+        <div class="panel" id="setup-panel">
+            <h2 class="config-title">
+                <span class="material-icons-round">settings</span>Configure Study Session
+            </h2>
+
+            <!-- Range Objective Selection Tab -->
+            <div class="mode-tabs">
+                <button class="mode-tab active" data-tab="presets">Presets</button>
+                <button class="mode-tab" data-tab="surahs">Surah Selection</button>
+                <button class="mode-tab" data-tab="juz">By Juz</button>
+            </div>
+
+            <!-- Content for Presets Segment -->
+            <div class="tab-content active" id="presets-tab">
+                <div class="preset-grid">
+                    <button class="preset-btn active" data-range-type="preset" data-preset="juz30">
+                        <span>Juz 30 (Amma)</span>
+                        <span class="preset-subtitle">Surahs 78–114 • 564 Ayahs</span>
+                    </button>
+                    <button class="preset-btn" data-range-type="preset" data-preset="juz29">
+                        <span>Juz 29 (Tabarak)</span>
+                        <span class="preset-subtitle">Surahs 67–77 • 431 Ayahs</span>
+                    </button>
+                    <button class="preset-btn" data-range-type="preset" data-preset="last10">
+                        <span>Last 10 Surahs</span>
+                        <span class="preset-subtitle">Al-Fil to An-Nas</span>
+                    </button>
+                    <button class="preset-btn" data-range-type="preset" data-preset="fatihah_baqarah">
+                        <span>Al-Fatihah & Start</span>
+                        <span class="preset-subtitle">Surah 1 & 2 (Ayahs 1-10)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content for Surahs Segment -->
+            <div class="tab-content" id="surahs-tab">
+                <div class="form-grid">
+                    <div>
+                        <label for="surah-select">Select Surah</label>
+                        <select id="surah-select"></select>
+                    </div>
+                    <div class="form-row">
+                        <div>
+                            <label for="ayah-start">From Ayah</label>
+                            <input type="number" id="ayah-start" value="1" min="1">
+                        </div>
+                        <div>
+                            <label for="ayah-end">To Ayah</label>
+                            <input type="number" id="ayah-end" value="10" min="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content for Juz Segment -->
+            <div class="tab-content" id="juz-tab">
+                <div class="form-grid">
+                    <div>
+                        <label for="juz-select">Select Juz (Part)</label>
+                        <select id="juz-select">
+                            <!-- Populated in JS dynamically -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- General Configurations -->
+            <div class="slider-container">
+                <div class="slider-header">
+                    <label for="prompt-size-range">Card Prompt Size (Starting Words)</label>
+                    <span class="slider-value" id="prompt-size-val">3 Words</span>
+                </div>
+                <input type="range" id="prompt-size-range" min="1" max="6" value="3" step="1">
+            </div>
+
+            <!-- Action Initiate Button -->
+            <button class="btn-primary" id="start-btn">
+                <span class="material-icons-round">play_arrow</span>
+                Start Flashcards
+            </button>
+
+            <!-- SRS Mastery Overview of Saved Data -->
+            <div class="srs-mastery-card">
+                <div class="mastery-header">Saved Memorization Progress (SRS)</div>
+                <div class="mastery-grid">
+                    <div class="mastery-item">
+                        <div class="mastery-dot mastered"></div>
+                        <div class="mastery-info">
+                            <span class="mastery-count" id="mastery-calc-mastered">0</span>
+                            <span class="mastery-label">Mastered</span>
+                        </div>
+                    </div>
+                    <div class="mastery-item">
+                        <div class="mastery-dot learning"></div>
+                        <div class="mastery-info">
+                            <span class="mastery-count" id="mastery-calc-learning">0</span>
+                            <span class="mastery-label">Learning</span>
+                        </div>
+                    </div>
+                    <div class="mastery-item">
+                        <div class="mastery-dot new"></div>
+                        <div class="mastery-info">
+                            <span class="mastery-count" id="mastery-calc-new">0</span>
+                            <span class="mastery-label">Again / New</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Box explaining study rule -->
+            <div class="info-panel">
+                <span class="material-icons-round" style="font-size:14px; vertical-align:text-top; color:var(--accent-gold); overflow:hidden;">info</span>
+                <strong>Spaced Repetition System:</strong> Correct answers schedule verses further into future reviews. Wrong answers tag them as "Again", repeating them in the current deck until you Master them.
+            </div>
+        </div>
+
+        <!-- Study Card Deck Section -->
+        <div id="study-area">
+            <!-- Progress Bar -->
+            <div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="session-progress-bar"></div>
+                </div>
+                <!-- Mini Stats underneath -->
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="material-icons-round stat-icon text-gold">amp_stories</span>
+                        <span class="stat-label">Card:</span>
+                        <span class="stat-val" id="card-index-counter">1 / 10</span>
+                    </div>
+                    <div class="stat-item" id="accuracy-stat">
+                        <span class="material-icons-round stat-icon text-success">analytics</span>
+                        <span class="stat-label">Accuracy:</span>
+                        <span class="stat-val" id="accuracy-val">100%</span>
+                    </div>
+                    <!-- Right hand: Font Scale controls -->
+                    <div class="text-settings">
+                        <span class="material-icons-round" style="font-size:15px; color:var(--text-secondary);">text_fields</span>
+                        <button class="text-size-btn" data-size="22" title="Medium text">S</button>
+                        <button class="text-size-btn active" data-size="28" title="Large text">M</button>
+                        <button class="text-size-btn" data-size="36" title="Huge text">L</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Flashcard Wrapper -->
+            <div class="flashcard-container" id="card-touch-area" aria-label="Quran ayah Flashcard. Tap to flip.">
+                <div class="flashcard" id="flashcard-element">
+                    
+                    <!-- FRONT FACE -->
+                    <div class="card-face card-front">
+                        <div class="card-header-meta">
+                            <div class="surah-tag">
+                                <span class="material-icons-round" style="font-size:11px;">menu_book</span>
+                                <span id="front-surah-meta">Surah Baqarah</span>
+                            </div>
+                            <div class="juz-tag" id="front-juz-meta">Juz 1</div>
+                        </div>
+
+                        <!-- Main Prompt Text -->
+                        <div class="quran-text-container">
+                            <div class="quran-text" id="front-prompt-text">
+                                الٓمٓ ۝ ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ
+                            </div>
+                        </div>
+
+                        <!-- Tap Indicator -->
+                        <div class="show-answer-indicator" id="flip-indicator-hint">Show Remaining</div>
+                        <div class="card-footer-tip">TAP CARD TO FLIP</div>
+                    </div>
+
+                    <!-- BACK FACE -->
+                    <div class="card-face card-back">
+                        <div class="card-header-meta">
+                            <div class="surah-tag">
+                                <span class="material-icons-round" style="font-size:11px;">menu_book</span>
+                                <span id="back-surah-meta">Surah Al-Baqarah (2:1-2)</span>
+                            </div>
+                            <div class="juz-tag" id="back-juz-meta">Juz 1</div>
+                        </div>
+
+                        <!-- Full Verses Text -->
+                        <div class="quran-text-container">
+                            <div class="quran-text" id="back-answer-text">
+                                الٓمٓ ۝ ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ
+                            </div>
+                        </div>
+
+                        <div class="card-footer-tip">COMPARE YOUR MEMORIZATION STATE</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Action Deck buttons underneath -->
+            <div class="action-container">
+                <!-- Reveal answer button when card is not flipped -->
+                <button class="btn-reveal" id="btn-reveal-answer">
+                    <span class="material-icons-round">sync_alt</span>
+                    Reveal / Flip Card
+                </button>
+
+                <!-- Spaced Repetition response layout -->
+                <div class="srs-buttons" id="srs-action-block">
+                    <button class="srs-btn srs-btn-again" id="btn-srs-again">
+                        <span class="material-icons-round">replay</span>
+                        <span>Again</span>
+                        <span class="btn-desc">Repeat / Hard</span>
+                    </button>
+                    <button class="srs-btn srs-btn-good" id="btn-srs-good">
+                        <span class="material-icons-round">sentiment_satisfied</span>
+                        <span>Good</span>
+                        <span class="btn-desc">Getting there</span>
+                    </button>
+                    <button class="srs-btn srs-btn-easy" id="btn-srs-easy">
+                        <span class="material-icons-round">check_circle</span>
+                        <span>Easy</span>
+                        <span class="btn-desc">Mastered</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Study control exit -->
+            <div class="study-nav">
+                <button class="btn-secondary" id="exit-btn">
+                    <span class="material-icons-round">west</span>Exit Session
+                </button>
+                <div class="stat-item" style="font-weight:600; color:var(--text-secondary); font-size:12px;">
+                    <span class="material-icons-round" style="font-size:14px; color:var(--accent-gold);">schedule</span>
+                    <span>State: <span id="card-state-txt" style="color:var(--accent-gold)">New</span></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- JS Logic -->
+    <script>
+        // 114 Surah Catalog Data
+        const surahs = [
+            { id: 1, name: "Al-Fatihah", arabic: "الفاتحة", ayahs: 7 },
+            { id: 2, name: "Al-Baqarah", arabic: "البقرة", ayahs: 286 },
+            { id: 3, name: "Ali 'Imran", arabic: "آل عمران", ayahs: 200 },
+            { id: 4, name: "An-Nisa", arabic: "النساء", ayahs: 176 },
+            { id: 5, name: "Al-Ma'idah", arabic: "المائدة", ayahs: 120 },
+            { id: 6, name: "Al-An'am", arabic: "الأنعام", ayahs: 165 },
+            { id: 7, name: "Al-A'raf", arabic: "الأعراف", ayahs: 206 },
+            { id: 8, name: "Al-Anfal", arabic: "الأنفال", ayahs: 75 },
+            { id: 9, name: "At-Tawbah", arabic: "التوبة", ayahs: 129 },
+            { id: 10, name: "Yunus", arabic: "يونس", ayahs: 109 },
+            { id: 11, name: "Hud", arabic: "هود", ayahs: 123 },
+            { id: 12, name: "Yusuf", arabic: "يوسف", ayahs: 111 },
+            { id: 13, name: "Ar-Ra'd", arabic: "الرعد", ayahs: 43 },
+            { id: 14, name: "Ibrahim", arabic: "ابراهيم", ayahs: 52 },
+            { id: 15, name: "Al-Hijr", arabic: "الحجر", ayahs: 99 },
+            { id: 16, name: "An-Nahl", arabic: "النحل", ayahs: 128 },
+            { id: 17, name: "Al-Isra", arabic: "الإسراء", ayahs: 111 },
+            { id: 18, name: "Al-Kahf", arabic: "الكهف", ayahs: 110 },
+            { id: 19, name: "Maryam", arabic: "مريم", ayahs: 98 },
+            { id: 20, name: "Taha", arabic: "طه", ayahs: 135 },
+            { id: 21, name: "Al-Anbiya", arabic: "الأنبياء", ayahs: 112 },
+            { id: 22, name: "Al-Hajj", arabic: "الحج", ayahs: 78 },
+            { id: 23, name: "Al-Mu'minun", arabic: "المؤمنون", ayahs: 118 },
+            { id: 24, name: "An-Nur", arabic: "النور", ayahs: 64 },
+            { id: 25, name: "Al-Furqan", arabic: "الفرقان", ayahs: 77 },
+            { id: 26, name: "Ash-Shu'ara", arabic: "الشعراء", ayahs: 227 },
+            { id: 27, name: "An-Naml", arabic: "النمل", ayahs: 93 },
+            { id: 28, name: "Al-Qasas", arabic: "القصص", ayahs: 88 },
+            { id: 29, name: "Al-'Ankabut", arabic: "العنكبوت", ayahs: 69 },
+            { id: 30, name: "Ar-Rum", arabic: "الروم", ayahs: 60 },
+            { id: 31, name: "Luqman", arabic: "لقمان", ayahs: 34 },
+            { id: 32, name: "As-Sajdah", arabic: "السجدة", ayahs: 30 },
+            { id: 33, name: "Al-Ahzab", arabic: "الأحزاب", ayahs: 73 },
+            { id: 34, name: "Saba", arabic: "سبأ", ayahs: 54 },
+            { id: 35, name: "Fatir", arabic: "فاطر", ayahs: 45 },
+            { id: 36, name: "Ya-Sin", arabic: "يس", ayahs: 83 },
+            { id: 37, name: "As-Saffat", arabic: "الصافات", ayahs: 182 },
+            { id: 38, name: "Sad", arabic: "ص", ayahs: 88 },
+            { id: 39, name: "Az-Zumar", arabic: "الزمر", ayahs: 75 },
+            { id: 40, name: "Ghafir", arabic: "غافر", ayahs: 85 },
+            { id: 41, name: "Fussilat", arabic: "فصلت", ayahs: 54 },
+            { id: 42, name: "Ash-Shura", arabic: "الشورى", ayahs: 53 },
+            { id: 43, name: "Az-Zukhruf", arabic: "الزخرف", ayahs: 89 },
+            { id: 44, name: "Ad-Dukhan", arabic: "الدخان", ayahs: 59 },
+            { id: 45, name: "Al-Jathiyah", arabic: "الجاثية", ayahs: 37 },
+            { id: 46, name: "Al-Ahqaf", arabic: "الأحقاف", ayahs: 35 },
+            { id: 47, name: "Muhammad", arabic: "محمد", ayahs: 38 },
+            { id: 48, name: "Al-Fath", arabic: "الفتح", ayahs: 29 },
+            { id: 49, name: "Al-Hujurat", arabic: "الحجرات", ayahs: 18 },
+            { id: 50, name: "Qaf", arabic: "ق", ayahs: 45 },
+            { id: 51, name: "Adh-Dhariyat", arabic: "الذاريات", ayahs: 60 },
+            { id: 52, name: "At-Tur", arabic: "الطور", ayahs: 49 },
+            { id: 53, name: "An-Najm", arabic: "النجم", ayahs: 62 },
+            { id: 54, name: "Al-Qamar", arabic: "القمر", ayahs: 55 },
+            { id: 55, name: "Ar-Rahman", arabic: "الرحمن", ayahs: 78 },
+            { id: 56, name: "Al-Waqi'ah", arabic: "الواقعة", ayahs: 96 },
+            { id: 57, name: "Al-Hadid", arabic: "الحديد", ayahs: 29 },
+            { id: 58, name: "Al-Mujadilah", arabic: "المجادلة", ayahs: 22 },
+            { id: 59, name: "Al-Hashr", arabic: "الحشر", ayahs: 24 },
+            { id: 60, name: "Al-Mumtahanah", arabic: "الممتحنة", ayahs: 13 },
+            { id: 61, name: "As-Saff", arabic: "الصف", ayahs: 14 },
+            { id: 62, name: "Al-Jumu'ah", arabic: "الجمعة", ayahs: 11 },
+            { id: 63, name: "Al-Munafiqun", arabic: "المنافقون", ayahs: 11 },
+            { id: 64, name: "At-Taghabun", arabic: "التغابن", ayahs: 18 },
+            { id: 65, name: "At-Talaq", arabic: "الطلاق", ayahs: 12 },
+            { id: 66, name: "At-Tahrim", arabic: "التحريم", ayahs: 12 },
+            { id: 67, name: "Al-Mulk", arabic: "الملك", ayahs: 30 },
+            { id: 68, name: "Al-Qalam", arabic: "القلم", ayahs: 52 },
+            { id: 69, name: "Al-Haqqah", arabic: "الحاقة", ayahs: 52 },
+            { id: 70, name: "Al-Ma'arij", arabic: "المعارج", ayahs: 44 },
+            { id: 71, name: "Nuh", arabic: "نوح", ayahs: 28 },
+            { id: 72, name: "Al-Jinn", arabic: "الجن", ayahs: 28 },
+            { id: 73, name: "Al-Muzzammil", arabic: "المزمل", ayahs: 20 },
+            { id: 74, name: "Al-Muddaththir", arabic: "المدثر", ayahs: 56 },
+            { id: 75, name: "Al-Qiyamah", arabic: "القيامة", ayahs: 40 },
+            { id: 76, name: "Al-Insan", arabic: "الانسان", ayahs: 31 },
+            { id: 77, name: "Al-Mursalat", arabic: "المرسلات", ayahs: 50 },
+            { id: 78, name: "An-Naba", arabic: "النبأ", ayahs: 40 },
+            { id: 79, name: "An-Nazi'at", arabic: "النازعات", ayahs: 46 },
+            { id: 80, name: "'Abasa", arabic: "عبس", ayahs: 42 },
+            { id: 81, name: "At-Takwir", arabic: "التكوير", ayahs: 29 },
+            { id: 82, name: "Al-Infitar", arabic: "الانفطار", ayahs: 19 },
+            { id: 83, name: "Al-Mutaffifin", arabic: "المطففين", ayahs: 36 },
+            { id: 84, name: "Al-Inshiqaq", arabic: "الانشقاق", ayahs: 25 },
+            { id: 85, name: "Al-Buruj", arabic: "البروج", ayahs: 22 },
+            { id: 86, name: "At-Tariq", arabic: "الطارق", ayahs: 17 },
+            { id: 87, name: "Al-A'la", arabic: "الأعلى", ayahs: 19 },
+            { id: 88, name: "Al-Ghashiyah", arabic: "الغاشية", ayahs: 26 },
+            { id: 89, name: "Al-Fajr", arabic: "الفجر", ayahs: 30 },
+            { id: 90, name: "Al-Balad", arabic: "البلد", ayahs: 20 },
+            { id: 91, name: "Ash-Shams", arabic: "الشمس", ayahs: 15 },
+            { id: 92, name: "Al-Layl", arabic: "الليل", ayahs: 21 },
+            { id: 93, name: "Ad-Duha", arabic: "الضحى", ayahs: 11 },
+            { id: 94, name: "As-Sharh", arabic: "الشرح", ayahs: 8 },
+            { id: 95, name: "At-Tin", arabic: "التين", ayahs: 8 },
+            { id: 96, name: "Al-'Alaq", arabic: "العلق", ayahs: 19 },
+            { id: 97, name: "Al-Qadr", arabic: "القدر", ayahs: 5 },
+            { id: 98, name: "Al-Bayyinah", arabic: "البينة", ayahs: 8 },
+            { id: 99, name: "Az-Zalzalah", arabic: "الزلزلة", ayahs: 8 },
+            { id: 100, name: "Al-'Adiyat", arabic: "العاديات", ayahs: 11 },
+            { id: 101, name: "Al-Qari'ah", arabic: "القارعة", ayahs: 11 },
+            { id: 102, name: "At-Takathur", arabic: "التكاثر", ayahs: 8 },
+            { id: 103, name: "Al-'Asr", arabic: "العصر", ayahs: 3 },
+            { id: 104, name: "Al-Humazah", arabic: "الهمزة", ayahs: 9 },
+            { id: 105, name: "Al-Fil", arabic: "الفيل", ayahs: 5 },
+            { id: 106, name: "Quraysh", arabic: "قريش", ayahs: 4 },
+            { id: 107, name: "Al-Ma'un", arabic: "الماعون", ayahs: 7 },
+            { id: 108, name: "Al-Kawthar", arabic: "الكوثر", ayahs: 3 },
+            { id: 109, name: "Al-Kafirun", arabic: "الكافرون", ayahs: 6 },
+            { id: 110, name: "An-Nasr", arabic: "النصر", ayahs: 3 },
+            { id: 111, name: "Al-Masad", arabic: "المسد", ayahs: 5 },
+            { id: 112, name: "Al-Ikhlas", arabic: "الإخلاص", ayahs: 4 },
+            { id: 113, name: "Al-Falaq", arabic: "الفلق", ayahs: 5 },
+            { id: 114, name: "An-Nas", arabic: "الناس", ayahs: 6 }
+        ];
+
+        // Global State variables
+        let deck = [];
+        let currentCardIndex = 0;
+        let isCardFlipped = false;
+        let activeRangeFilter = { type: 'preset', preset: 'juz30' }; // Default 
+        let promptWordCount = 3;
+        let sessionScores = { total: 0, firstPassCorrect: 0 };
+        let answeredThisCard = false;
+
+        // Simple database persistence in localStorage
+        const SRS_KEY = "hifz_srs_storage";
+        let srsDb = JSON.parse(localStorage.getItem(SRS_KEY)) || {};
+
+        // DOM elements cache
+        const loader = document.getElementById('loader');
+        const loaderStatus = document.getElementById('loader-status');
+        const setupPanel = document.getElementById('setup-panel');
+        const studyArea = document.getElementById('study-area');
+        const surahSelect = document.getElementById('surah-select');
+        const juzSelect = document.getElementById('juz-select');
+        const ayahStartInput = document.getElementById('ayah-start');
+        const ayahEndInput = document.getElementById('ayah-end');
+        const promptSizeRange = document.getElementById('prompt-size-range');
+        const promptSizeVal = document.getElementById('prompt-size-val');
+        const startBtn = document.getElementById('start-btn');
+        const exitBtn = document.getElementById('exit-btn');
+        const themeBtn = document.getElementById('theme-btn');
+        const themeIcon = document.getElementById('theme-icon');
+        const flashcardElement = document.getElementById('flashcard-element');
+        const cardTouchArea = document.getElementById('card-touch-area');
+        const btnRevealAnswer = document.getElementById('btn-reveal-answer');
+        const srsActionBlock = document.getElementById('srs-action-block');
+
+        // Card Content DOMs
+        const frontSurahMeta = document.getElementById('front-surah-meta');
+        const frontJuzMeta = document.getElementById('front-juz-meta');
+        const frontPromptText = document.getElementById('front-prompt-text');
+        const backSurahMeta = document.getElementById('back-surah-meta');
+        const backJuzMeta = document.getElementById('back-juz-meta');
+        const backAnswerText = document.getElementById('back-answer-text');
+        const cardIndexCounter = document.getElementById('card-index-counter');
+        const accuracyVal = document.getElementById('accuracy-val');
+        const cardStateTxt = document.getElementById('card-state-txt');
+        const sessionProgressBar = document.getElementById('session-progress-bar');
+
+        // Font sizes
+        const quranTexts = document.querySelectorAll('.quran-text');
+        const textSizeButtons = document.querySelectorAll('.text-size-btn');
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            initSurahsList();
+            initJuzList();
+            initTabSystem();
+            initTheme();
+            updateMasteryOverview();
+
+            // Setup listeners
+            startBtn.addEventListener('click', startSession);
+            exitBtn.addEventListener('click', exitSession);
+            themeBtn.addEventListener('click', toggleTheme);
+            btnRevealAnswer.addEventListener('click', flipCard);
+            cardTouchArea.addEventListener('click', flipCard);
+            promptSizeRange.addEventListener('input', handlePromptSliderChange);
+
+            // Font sizing
+            textSizeButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    textSizeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const size = btn.dataset.size;
+                    quranTexts.forEach(el => el.style.fontSize = size + "px");
+                });
+            });
+
+            // SRS operations
+            document.getElementById('btn-srs-again').addEventListener('click', () => handleSrsResponse('again'));
+            document.getElementById('btn-srs-good').addEventListener('click', () => handleSrsResponse('good'));
+            document.getElementById('btn-srs-easy').addEventListener('click', () => handleSrsResponse('easy'));
+        });
+
+        // Initialize Surah Dropdown options
+        function initSurahsList() {
+            let html = "";
+            surahs.forEach(s => {
+                html += `<option value="${s.id}">${s.id}. Surah ${s.name} (${s.arabic}) - ${s.ayahs} Ayahs</option>`;
+            });
+            surahSelect.innerHTML = html;
+
+            surahSelect.addEventListener('change', () => {
+                const s = surahs.find(item => item.id == surahSelect.value);
+                if (s) {
+                    ayahStartInput.value = 1;
+                    ayahStartInput.max = s.ayahs;
+                    ayahEndInput.value = Math.min(10, s.ayahs);
+                    ayahEndInput.max = s.ayahs;
+                }
+            });
+            // trigger first update
+            surahSelect.dispatchEvent(new Event('change'));
+        }
+
+        // Initialize Juz list
+        function initJuzList() {
+            let html = "";
+            for (let i = 1; i <= 30; i++) {
+                html += `<option value="${i}">Juz ${i}</option>`;
+            }
+            juzSelect.innerHTML = html;
+        }
+
+        // Initialize Tab System
+        function initTabSystem() {
+            const tabs = document.querySelectorAll('.mode-tab');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    contents.forEach(c => c.classList.remove('active'));
+
+                    tab.classList.add('active');
+                    const selectedTab = tab.dataset.tab;
+                    document.getElementById(selectedTab + '-tab').classList.add('active');
+
+                    // Adjust current active selector variable
+                    if (selectedTab === 'presets') {
+                        const activePresetBtn = document.querySelector('.preset-btn.active');
+                        if (activePresetBtn) {
+                            activeRangeFilter = { type: 'preset', preset: activePresetBtn.dataset.preset };
+                        }
+                    } else if (selectedTab === 'surahs') {
+                        activeRangeFilter = { type: 'surah' };
+                    } else if (selectedTab === 'juz') {
+                        activeRangeFilter = { type: 'juz' };
+                    }
+                });
+            });
+
+            // Preset choices selector
+            const presetButtons = document.querySelectorAll('.preset-btn');
+            presetButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    presetButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeRangeFilter = { type: 'preset', preset: btn.dataset.preset };
+                });
+            });
+        }
+
+        // Handle prompt range slider change
+        function handlePromptSliderChange() {
+            promptWordCount = parseInt(promptSizeRange.value);
+            promptSizeVal.innerText = promptWordCount + (promptWordCount === 1 ? ' Word' : ' Words');
+        }
+
+        // Theme management
+        function initTheme() {
+            const isDark = localStorage.getItem('dark_theme') !== 'false';
+            if (isDark) {
+                document.body.classList.remove('light-mode');
+                themeIcon.innerText = "light_mode";
+            } else {
+                document.body.classList.add('light-mode');
+                themeIcon.innerText = "dark_mode";
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('light-mode');
+            localStorage.setItem('dark_theme', !isDark);
+            themeIcon.innerText = isDark ? "dark_mode" : "light_mode";
+        }
+
+        // Fetch utilities with error handling and loading indicators
+        function showLoader(message) {
+            loaderStatus.innerText = message;
+            loader.style.display = 'flex';
+        }
+
+        function hideLoader() {
+            loader.style.display = 'none';
+        }
+
+        // Main operation: Generates deck and starts session
+        async function startSession() {
+            showLoader("Preparing deck and downloading Uthmani text...");
+            
+            let url = "";
+            let versesData = [];
+
+            try {
+                if (activeRangeFilter.type === 'preset') {
+                    const preset = activeRangeFilter.preset;
+                    if (preset === 'juz30') {
+                        url = "https://api.quran.com/api/v4/quran/verses/uthmani?juz_number=30";
+                    } else if (preset === 'juz29') {
+                        url = "https://api.quran.com/api/v4/quran/verses/uthmani?juz_number=29";
+                    } else if (preset === 'last10') {
+                        // Last 10 Surahs: 105 to 114
+                        // Fetching them all via loop or combine. Since querying many chapters is slow, Al-Qur'an Api can't fetch multiple chapters.
+                        // We will load a single custom query loop in JS
+                        versesData = await fetchMultipleChapters(105, 114);
+                    } else if (preset === 'fatihah_baqarah') {
+                        const fatihah = await fetchChapterRange(1, 1, 7);
+                        const baqarah = await fetchChapterRange(2, 1, 10);
+                        versesData = [...fatihah, ...baqarah];
+                    }
+                } else if (activeRangeFilter.type === 'surah') {
+                    const ch = parseInt(surahSelect.value);
+                    const startAyah = parseInt(ayahStartInput.value);
+                    const endAyah = parseInt(ayahEndInput.value);
+
+                    if (isNaN(startAyah) || isNaN(endAyah) || startAyah < 1 || endAyah < startAyah) {
+                        alert("Please select a valid range of Ayahs!");
+                        hideLoader();
+                        return;
+                    }
+
+                    versesData = await fetchChapterRange(ch, startAyah, endAyah);
+                } else if (activeRangeFilter.type === 'juz') {
+                    const juz = parseInt(juzSelect.value);
+                    url = `https://api.quran.com/api/v4/quran/verses/uthmani?juz_number=${juz}`;
+                }
+
+                // If we used a simple single url endpoint:
+                if (url !== "") {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error("API call failed");
+                    const data = await response.json();
+                    versesData = data.verses || [];
+                }
+
+                if (!versesData || versesData.length === 0) {
+                    throw new Error("No verses found for the selected range.");
+                }
+
+                // Transform and inject SRS metadata tracking logic
+                deck = versesData.map(v => {
+                    // Match key e.g. "1:1"
+                    const key = v.verse_key;
+                    const savedData = srsDb[key] || {
+                        state: 'new', // new, learning, mastered
+                        ease: 2.5,
+                        interval: 0,
+                        repetitions: 0,
+                        nextReviewDate: null
+                    };
+
+                    return {
+                        key: key,
+                        id: v.id,
+                        text: v.text_uthmani,
+                        surahId: parseInt(key.split(':')[0]),
+                        ayahNum: parseInt(key.split(':')[1]),
+                        srs: savedData
+                    };
+                });
+
+                // Spaced Repetition sorting logic: 
+                // We show cards that are due first (Again / red), or general random practice.
+                // Let's shuffle our active deck to provide a refreshing card test order!
+                shuffleArray(deck);
+
+                // Slice a maximum limit of study cards per deck to make memory bite-sized (e.g., 20 cards max)
+                if (deck.length > 20) {
+                    deck = deck.slice(0, 20);
+                }
+
+                if (deck.length === 0) {
+                    alert("All verses in this range are memorized and not yet due for review! Try general practice or increase range.");
+                    hideLoader();
+                    return;
+                }
+
+                // Reset Session state
+                currentCardIndex = 0;
+                sessionScores = { total: deck.length, firstPassCorrect: 0 };
+                
+                hideLoader();
+                
+                // Toggle Screen visibility
+                setupPanel.style.display = 'none';
+                studyArea.style.display = 'flex';
+
+                renderCurrentCard();
+
+            } catch (error) {
+                console.error(error);
+                alert("Failed to load Quranic script. Please check your internet connection and try again.");
+                hideLoader();
+            }
+        }
+
+        // Shuffles an array in place (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Helper: Fetches chapters from first to last
+        async function fetchMultipleChapters(start, end) {
+            let list = [];
+            for (let ch = start; ch <= end; ch++) {
+                showLoader(`Downloading Surah ${ch - start + 1} of ${end - start + 1}...`);
+                const response = await fetch(`https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=${ch}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.verses) list = list.concat(data.verses);
+                }
+            }
+            return list;
+        }
+
+        // Helper: Fetches specific ayahs in a chapter
+        async function fetchChapterRange(chapter, start, end) {
+            const response = await fetch(`https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=${chapter}`);
+            if (!response.ok) throw new Error("API call failed");
+            const data = await response.json();
+            const verses = data.verses || [];
+            
+            // Filter to include only specified ranges
+            return verses.filter(v => {
+                const parts = v.verse_key.split(':');
+                const ayahNum = parseInt(parts[1]);
+                return ayahNum >= start && ayahNum <= end;
+            });
+        }
+
+        // Render current flashcard content to screen
+        function renderCurrentCard() {
+            if (deck.length === 0) return;
+            const item = deck[currentCardIndex];
+            
+            const metaSurahObj = surahs.find(s => s.id === item.surahId);
+            const surahLabel = metaSurahObj ? `Surah ${metaSurahObj.name} (${metaSurahObj.arabic})` : `Surah ${item.surahId}`;
+            const juzNum = getApproximateJuz(item.surahId, item.ayahNum);
+
+            // Set Meta Texts
+            frontSurahMeta.innerText = `${surahLabel} • Ayah ${item.ayahNum}`;
+            frontJuzMeta.innerText = `Juz ${juzNum}`;
+            backSurahMeta.innerText = `${surahLabel} • Ayah ${item.ayahNum}`;
+            backJuzMeta.innerText = `Juz ${juzNum}`;
+
+            // Build Front Prompt
+            const cleanText = item.text.trim();
+            const words = cleanText.split(/\s+/);
+            
+            let frontText = "";
+            if (words.length <= promptWordCount) {
+                // If extremely short, show the very first word, or represent with dots if 1 word
+                if (words.length === 1) {
+                    frontText = "???";
+                } else {
+                    frontText = words.slice(0, words.length - 1).join(" ") + " ...";
+                }
+            } else {
+                frontText = words.slice(0, promptWordCount).join(" ") + " ...";
+            }
+
+            frontPromptText.innerText = frontText;
+            backAnswerText.innerText = cleanText;
+
+            // Update UI widgets
+            cardIndexCounter.innerText = `${currentCardIndex + 1} / ${deck.length}`;
+            cardStateTxt.innerText = item.srs.state.toUpperCase();
+            
+            // Color tag based on state
+            if (item.srs.state === 'mastered') {
+                cardStateTxt.style.color = 'var(--success)';
+            } else if (item.srs.state === 'learning') {
+                cardStateTxt.style.color = 'var(--warning)';
+            } else {
+                cardStateTxt.style.color = 'var(--danger)';
+            }
+
+            // Progress bar length
+            const progressPercentage = (currentCardIndex / deck.length) * 100;
+            sessionProgressBar.style.width = `${progressPercentage}%`;
+
+            // Session score updates
+            const accuracy = sessionScores.total > 0 && currentCardIndex > 0
+                ? Math.round((sessionScores.firstPassCorrect / currentCardIndex) * 100)
+                : 100;
+            accuracyVal.innerText = `${accuracy}%`;
+
+            // Reset flip view
+            isCardFlipped = false;
+            flashcardElement.classList.remove('flipped');
+            
+            // Toggle controller actions button
+            srsActionBlock.style.display = 'none';
+            btnRevealAnswer.style.display = 'flex';
+            answeredThisCard = false;
+        }
+
+        // Transition animation helper to flip card face
+        function flipCard() {
+            if (isCardFlipped) {
+                // Flip back to front safely
+                flashcardElement.classList.remove('flipped');
+                isCardFlipped = false;
+            } else {
+                // Flip to back
+                flashcardElement.classList.add('flipped');
+                isCardFlipped = true;
+                
+                // Show responses buttons
+                btnRevealAnswer.style.display = 'none';
+                srsActionBlock.style.display = 'grid';
+            }
+        }
+
+        // Process Spaced Repetition response state
+        function handleSrsResponse(quality) {
+            const item = deck[currentCardIndex];
+            const currentSrs = item.srs;
+
+            if (quality === 'again') {
+                currentSrs.state = 'new';
+                currentSrs.repetitions = 0;
+                currentSrs.interval = 1; // review tomorrow
+                currentSrs.ease = Math.max(1.3, currentSrs.ease - 0.2);
+
+                // Add card back to the deck to practice again this session!
+                // Inserts it 3 items later, or at the end to force learn correctly
+                const insertIndex = Math.min(deck.length, currentCardIndex + 4);
+                // Create a clone to study again
+                const practiceClone = {
+                    ...item,
+                    srs: { ...currentSrs }
+                };
+                deck.splice(insertIndex, 0, practiceClone);
+                sessionScores.total++;
+
+            } else {
+                if (!answeredThisCard) {
+                    sessionScores.firstPassCorrect++;
+                }
+
+                if (quality === 'good') {
+                    currentSrs.state = 'learning';
+                    currentSrs.repetitions++;
+                    currentSrs.interval = currentSrs.repetitions === 1 ? 1 : currentSrs.repetitions === 2 ? 3 : Math.ceil(currentSrs.interval * currentSrs.ease);
+                } else if (quality === 'easy') {
+                    currentSrs.state = 'mastered';
+                    currentSrs.repetitions++;
+                    currentSrs.ease += 0.15;
+                    currentSrs.interval = currentSrs.repetitions === 1 ? 2 : currentSrs.repetitions === 2 ? 6 : Math.ceil(currentSrs.interval * currentSrs.ease * 1.2);
+                }
+            }
+
+            // Save persistent study date timestamp
+            const nextReviewDate = new Date();
+            nextReviewDate.setDate(nextReviewDate.getDate() + currentSrs.interval);
+            currentSrs.nextReviewDate = nextReviewDate.toISOString();
+
+            // Save to localStorage
+            srsDb[item.key] = currentSrs;
+            localStorage.setItem(SRS_KEY, JSON.stringify(srsDb));
+
+            answeredThisCard = true;
+
+            // Next card navigation
+            setTimeout(() => {
+                currentCardIndex++;
+                if (currentCardIndex < deck.length) {
+                    renderCurrentCard();
+                } else {
+                    // Session complete!
+                    finishSession();
+                }
+            }, 300);
+        }
+
+        // Finish session screen state
+        function finishSession() {
+            sessionProgressBar.style.width = '100%';
+            const accuracy = sessionScores.total > 0 
+                ? Math.round((sessionScores.firstPassCorrect / deck.length) * 100)
+                : 100;
+            
+            alert(`Sadaqallahul 'Adheem!\n\nMemorization Deck Completed!\nFirst Pass Accuracy: ${accuracy}%`);
+            exitSession();
+        }
+
+        // Exit study screen and return home
+        function exitSession() {
+            studyArea.style.display = 'none';
+            setupPanel.style.display = 'block';
+            updateMasteryOverview();
+        }
+
+        // Update mastery metrics dashboard
+        function updateMasteryOverview() {
+            let mastered = 0;
+            let learning = 0;
+            let rawNew = 0;
+
+            Object.values(srsDb).forEach(record => {
+                if (record.state === 'mastered') mastered++;
+                else if (record.state === 'learning') learning++;
+                else rawNew++;
+            });
+
+            document.getElementById('mastery-calc-mastered').innerText = mastered;
+            document.getElementById('mastery-calc-learning').innerText = learning;
+            document.getElementById('mastery-calc-new').innerText = rawNew;
+        }
+
+        // Approximation logic mapping Surah to generic Juz (since fetching Juz boundaries requires separate API loads, we approximate for user UX)
+        function getApproximateJuz(surahId, ayahNum) {
+            // Rough mapping of Quran chapters to Juz parts
+            if (surahId === 1) return 1;
+            if (surahId === 2) {
+                if (ayahNum <= 141) return 1;
+                if (ayahNum <= 252) return 2;
+                return 3;
+            }
+            if (surahId === 3) {
+                if (ayahNum <= 92) return 3;
+                return 4;
+            }
+            if (surahId === 4) {
+                if (ayahNum <= 23) return 4;
+                if (ayahNum <= 147) return 5;
+                return 6;
+            }
+            if (surahId === 5) {
+                if (ayahNum <= 81) return 6;
+                return 7;
+            }
+            if (surahId === 6) {
+                if (ayahNum <= 110) return 7;
+                return 8;
+            }
+            if (surahId === 7) {
+                if (ayahNum <= 87) return 8;
+                return 9;
+            }
+            if (surahId === 8) {
+                if (ayahNum <= 40) return 9;
+                return 10;
+            }
+            if (surahId === 9) {
+                if (ayahNum <= 92) return 10;
+                return 11;
+            }
+            if (surahId === 10) return 11;
+            if (surahId === 11) {
+                if (ayahNum <= 5) return 11;
+                return 12;
+            }
+            if (surahId === 12) {
+                if (ayahNum <= 52) return 12;
+                return 13;
+            }
+            if (surahId === 13 || surahId === 14) return 13;
+            if (surahId === 15 || surahId === 16) return 14;
+            if (surahId === 17) return 15;
+            if (surahId === 18) {
+                if (ayahNum <= 74) return 15;
+                return 16;
+            }
+            if (surahId === 19 || surahId === 20) return 16;
+            if (surahId === 21 || surahId === 22) return 17;
+            if (surahId === 23 || surahId === 24 || surahId === 25) {
+                if (surahId === 25 && ayahNum > 20) return 19;
+                return 18;
+            }
+            if (surahId === 26 || surahId === 27) return 19;
+            if (surahId === 28 || surahId === 29) {
+                if (surahId === 29 && ayahNum >= 46) return 21;
+                return 20;
+            }
+            if (surahId >= 30 && surahId <= 32) return 21;
+            if (surahId === 33 || surahId === 34 || surahId === 35 || surahId === 36) {
+                if (surahId === 36 && ayahNum > 27) return 23;
+                return 22;
+            }
+            if (surahId === 37 || surahId === 38 || surahId === 39) {
+                if (surahId === 39 && ayahNum > 31) return 24;
+                return 23;
+            }
+            if (surahId >= 40 && surahId <= 45) {
+                if (surahId === 41 && ayahNum > 46) return 25;
+                if (surahId >= 42) return 25;
+                return 24;
+            }
+            if (surahId >= 46 && surahId <= 51) {
+                if (surahId === 51 && ayahNum > 30) return 27;
+                return 26;
+            }
+            if (surahId >= 52 && surahId <= 57) return 27;
+            if (surahId >= 58 && surahId <= 66) return 28;
+            if (surahId >= 67 && surahId <= 77) return 29;
+            return 30; // standard fallback
+        }
+    </script>
+</body>
+</html>
